@@ -1,4 +1,4 @@
-Multi-Container Task Management Dashboard
+# Multi-Container Task Management Dashboard
 
 TaskFlow is a full-stack task manager built to show how **multiple Docker containers work together under Docker Compose**. A Python **Flask** REST API and a **MySQL** database run in separate containers. They talk over a private Docker network, and a single command starts both.
 
