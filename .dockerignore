@@ -1,0 +1,28 @@
+# Keep the build context small and never copy secrets into the image.
+.env
+.env.*
+.git
+.gitignore
+.dockerignore
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+.vscode
+.idea
+.DS_Store
+
+# Not needed inside the Flask image
+tests
+docs
+database
+docker-compose.yml
+Dockerfile
+README.md
+requirements-dev.txt
+pytest.ini
+*.log

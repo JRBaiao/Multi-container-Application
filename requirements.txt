@@ -1,0 +1,7 @@
+# Runtime dependencies (installed in the Docker image).
+# All are pure Python or ship wheels for both linux/amd64 and linux/arm64.
+Flask==3.1.1
+gunicorn==23.0.0
+PyMySQL==1.1.1
+# Required by PyMySQL for MySQL 8's default caching_sha2_password authentication.
+cryptography==44.0.3

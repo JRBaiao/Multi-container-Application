@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TaskFlow — a multi-container task management dashboard built with Flask, MySQL and Docker Compose.">
+  <title>TaskFlow · Task Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+
+  <!-- Applies the saved light/dark theme before the page paints (avoids a flash). -->
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <!-- SVG icon sprite: referenced with <svg><use href="#i-name"></use></svg> -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></g></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></g></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></g></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></g></symbol>
+    <symbol id="i-chevrons" viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></g></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></g></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></g></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <!-- ======================= Sidebar ======================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span class="brand-mark"><svg class="icon"><use href="#i-logo"></use></svg></span>
+        <span class="brand-name">TaskFlow</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Workspace</p>
+        <a href="#overview" class="nav-link is-active" data-section="overview" title="Overview">
+          <svg class="icon"><use href="#i-grid"></use></svg><span>Overview</span>
+        </a>
+        <a href="#analytics" class="nav-link" data-section="analytics" title="Analytics">
+          <svg class="icon"><use href="#i-chart"></use></svg><span>Analytics</span>
+        </a>
+        <a href="#tasks" class="nav-link" data-section="tasks" title="Tasks">
+          <svg class="icon"><use href="#i-list"></use></svg><span>Tasks</span>
+          <span class="nav-badge" id="navTaskCount">0</span>
+        </a>
+        <a href="#activity" class="nav-link" data-section="activity" title="Activity">
+          <svg class="icon"><use href="#i-activity"></use></svg><span>Activity</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status" id="systemStatus" data-state="checking" title="Database connection status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="system-status-text">
+            <strong>MySQL</strong>
+            <span id="systemStatusLabel">Checking…</span>
+          </div>
+          <svg class="icon"><use href="#i-database"></use></svg>
+        </div>
+        <button type="button" class="collapse-btn" id="collapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <svg class="icon"><use href="#i-chevrons"></use></svg><span>Collapse</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- ======================= Main area ======================= -->
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="sidebar">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar-heading">
+          <h1>Dashboard</h1>
+          <p id="todayLabel">&nbsp;</p>
+        </div>
+        <label class="search" for="searchInput">
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <input type="search" id="searchInput" placeholder="Search tasks…" autocomplete="off" maxlength="100" aria-label="Search tasks">
+          <kbd>/</kbd>
+        </label>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="Switch to dark mode" title="Toggle theme">
+            <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+            <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
+          </button>
+          <button type="button" class="btn btn-primary" id="newTaskBtn">
+            <svg class="icon"><use href="#i-plus"></use></svg><span>New task</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- KPI cards -->
+        <section id="overview" class="kpi-grid" aria-label="Key metrics">
+          <button type="button" class="card kpi" data-kpi-filter="all">
+            <span class="kpi-icon tone-primary"><svg class="icon"><use href="#i-layers"></use></svg></span>
+            <span class="kpi-body">
+              <span class="kpi-label">Total tasks</span>
+              <span class="kpi-value" id="kpiTotal">–</span>
+              <span class="kpi-meta" id="kpiTotalMeta">&nbsp;</span>
+            </span>
+          </button>
+          <button type="button" class="card kpi" data-kpi-filter="completed">
+            <span class="kpi-icon tone-success"><svg class="icon"><use href="#i-check"></use></svg></span>
+            <span class="kpi-body">
+              <span class="kpi-label">Completed</span>
+              <span class="kpi-value" id="kpiCompleted">–</span>
+              <span class="kpi-progress"><span class="kpi-progress-bar" id="kpiProgress"></span></span>
+              <span class="kpi-meta" id="kpiCompletedMeta">&nbsp;</span>
+            </span>
+          </button>
+          <button type="button" class="card kpi" data-kpi-filter="pending">
+            <span class="kpi-icon tone-warning"><svg class="icon"><use href="#i-clock"></use></svg></span>
+            <span class="kpi-body">
+              <span class="kpi-label">Pending</span>
+              <span class="kpi-value" id="kpiPending">–</span>
+              <span class="kpi-meta" id="kpiPendingMeta">&nbsp;</span>
+            </span>
+          </button>
+          <button type="button" class="card kpi" data-kpi-filter="overdue">
+            <span class="kpi-icon tone-danger"><svg class="icon"><use href="#i-alert"></use></svg></span>
+            <span class="kpi-body">
+              <span class="kpi-label">Overdue</span>
+              <span class="kpi-value" id="kpiOverdue">–</span>
+              <span class="kpi-meta" id="kpiOverdueMeta">&nbsp;</span>
+            </span>
+          </button>
+        </section>
+
+        <!-- Charts + activity -->
+        <section id="analytics" class="insights-grid" aria-label="Analytics">
+          <article class="card chart-card">
+            <header class="card-header">
+              <div>
+                <h2>Task distribution</h2>
+                <p>By status</p>
+              </div>
+            </header>
+            <div class="chart-box"><canvas id="statusChart" aria-label="Doughnut chart of tasks by status" role="img"></canvas></div>
+          </article>
+
+          <article class="card chart-card">
+            <header class="card-header">
+              <div>
+                <h2>Priorities</h2>
+                <p>Tasks per priority level</p>
+              </div>
+            </header>
+            <div class="chart-box"><canvas id="priorityChart" aria-label="Bar chart of tasks by priority" role="img"></canvas></div>
+          </article>
+
+          <article class="card activity-card" id="activity">
+            <header class="card-header">
+              <div>
+                <h2>Recent activity</h2>
+                <p>Latest changes</p>
+              </div>
+              <button type="button" class="icon-btn icon-btn-sm" id="refreshBtn" aria-label="Refresh dashboard" title="Refresh">
+                <svg class="icon"><use href="#i-refresh"></use></svg>
+              </button>
+            </header>
+            <ol class="activity-list" id="activityList" aria-live="polite"></ol>
+          </article>
+        </section>
+
+        <!-- Task table -->
+        <section id="tasks" class="card tasks-card" aria-label="Tasks">
+          <header class="card-header tasks-header">
+            <div>
+              <h2>Tasks</h2>
+              <p id="taskCountLabel">Loading…</p>
+            </div>
+            <div class="toolbar">
+              <div class="segmented" role="group" aria-label="Filter by status" id="statusFilter">
+                <button type="button" class="segmented-btn is-active" data-status="all">All</button>
+                <button type="button" class="segmented-btn" data-status="pending">Pending</button>
+                <button type="button" class="segmented-btn" data-status="in_progress">In progress</button>
+                <button type="button" class="segmented-btn" data-status="completed">Completed</button>
+              </div>
+              <select class="select" id="priorityFilter" aria-label="Filter by priority">
+                <option value="all">All priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <select class="select" id="sortSelect" aria-label="Sort tasks">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="due_date">Due date</option>
+                <option value="priority">Priority</option>
+                <option value="updated">Recently updated</option>
+                <option value="title">Title A–Z</option>
+              </select>
+              <label class="toggle">
+                <input type="checkbox" id="overdueFilter">
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                <span>Overdue only</span>
+              </label>
+            </div>
+          </header>
+
+          <div class="table-wrap">
+            <table class="task-table">
+              <thead>
+                <tr>
+                  <th scope="col">Task</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col">Due date</th>
+                  <th scope="col">Updated</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="taskTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          TaskFlow · Flask + MySQL + Docker Compose learning project
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================= Create / edit modal ======================= -->
+  <dialog class="modal" id="taskModal" aria-labelledby="taskModalTitle">
+    <form class="modal-card" id="taskForm" novalidate>
+      <header class="modal-header">
+        <div>
+          <h2 id="taskModalTitle">New task</h2>
+          <p id="taskModalSubtitle">Add a task to your workspace.</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn-sm" data-close aria-label="Close">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="field">
+          <label for="taskTitle">Title <span class="required" aria-hidden="true">*</span></label>
+          <input type="text" id="taskTitle" name="title" maxlength="150" required autocomplete="off" placeholder="e.g. Configure the MySQL health check">
+          <div class="field-hint">
+            <span class="field-error" data-error-for="title" role="alert"></span>
+            <span class="char-count" id="titleCount">0 / 150</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" name="description" rows="4" maxlength="2000" placeholder="Optional details…"></textarea>
+          <div class="field-hint">
+            <span class="field-error" data-error-for="description" role="alert"></span>
+            <span class="char-count" id="descriptionCount">0 / 2000</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="taskStatus">Status</label>
+            <select class="select" id="taskStatus" name="status">
+              <option value="pending">Pending</option>
+              <option value="in_progress">In progress</option>
+              <option value="completed">Completed</option>
+            </select>
+            <span class="field-error" data-error-for="status" role="alert"></span>
+          </div>
+          <div class="field">
+            <label for="taskDueDate">Due date</label>
+            <input type="date" id="taskDueDate" name="due_date">
+            <span class="field-error" data-error-for="due_date" role="alert"></span>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Priority</legend>
+          <div class="priority-picker">
+            <label class="priority-option" data-priority="low"><input type="radio" name="priority" value="low"><span>Low</span></label>
+            <label class="priority-option" data-priority="medium"><input type="radio" name="priority" value="medium" checked><span>Medium</span></label>
+            <label class="priority-option" data-priority="high"><input type="radio" name="priority" value="high"><span>High</span></label>
+          </div>
+          <span class="field-error" data-error-for="priority" role="alert"></span>
+        </fieldset>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="taskSubmitBtn">Create task</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ======================= Delete confirmation ======================= -->
+  <dialog class="modal modal-sm" id="confirmModal" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-body confirm-body">
+        <span class="confirm-icon"><svg class="icon"><use href="#i-trash"></use></svg></span>
+        <h2 id="confirmTitle">Delete task?</h2>
+        <p>“<strong id="confirmTaskName"></strong>” will be permanently removed. This action cannot be undone.</p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete task</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Toast notifications -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"
+          integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
+          crossorigin="anonymous" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
