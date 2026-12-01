@@ -62,7 +62,7 @@ TaskFlow is a full-stack task manager built to show how **multiple Docker contai
 
 | Dark mode | Create / edit modal |
 |-----------|---------------------|
-| ![Dark mode](docs/screenshots/dashboard-dark.png) | ![Task modal with validation](docs/screenshots/task-modal.png) |
+| ![Dark mode](docs/screenshots/dashboard-dark.png) | ![Create task modal](docs/screenshots/task-modal.png) |
 
 ---
 
